@@ -1,26 +1,111 @@
 @import "tailwindcss";
 
+/*
+ * Force a light color scheme regardless of the user's OS preference.
+ * Without `color-scheme: light` browsers can apply their dark UA styles
+ * (e.g. dark form controls, dark scroll bars, and in some renderers a
+ * dark canvas behind the page) which produced the "black background"
+ * the user was seeing.
+ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: light;
+
+  --background: #fafafa;        /* page canvas (neutral-50-ish) */
+  --surface: #ffffff;           /* card / elevated surface */
+  --surface-muted: #f5f5f5;     /* subtle fills, hovers */
+  --border: #e5e5e5;            /* neutral-200 */
+  --border-strong: #d4d4d4;     /* neutral-300 */
+  --foreground: #0a0a0a;        /* primary text */
+  --foreground-muted: #525252;  /* secondary text */
+  --foreground-subtle: #737373; /* tertiary text */
+  --accent: #2563eb;            /* blue-600 - the one accent */
+  --accent-hover: #1d4ed8;
+  --accent-soft: #eff6ff;       /* blue-50 */
+  --accent-foreground: #ffffff;
+
+  --status-todo: #94a3b8;       /* slate-400 */
+  --status-progress: #2563eb;   /* blue-600 */
+  --status-done: #10b981;       /* emerald-500 */
+
+  --shadow-xs: 0 1px 2px 0 rgb(0 0 0 / 0.04);
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.04), 0 1px 3px 0 rgb(0 0 0 / 0.06);
+  --shadow-md: 0 2px 4px -1px rgb(0 0 0 / 0.05), 0 4px 12px -2px rgb(0 0 0 / 0.08);
 }
 
 @theme inline {
   --color-background: var(--background);
+  --color-surface: var(--surface);
   --color-foreground: var(--foreground);
+  --color-accent: var(--accent);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/*
+ * Hard-pin the page background. Setting it on both html and body
+ * eliminates any chance of the browser canvas (between the body and
+ * the viewport) flashing a default dark colour.
+ */
+html {
+  background-color: var(--background);
+  color-scheme: light;
 }
 
 body {
-  background: var(--background);
+  background-color: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-feature-settings: "ss01", "cv11";
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+/*
+ * Defensive override: if the user agent reports dark mode, we still
+ * paint light. The product is intentionally light-only for now.
+ */
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: light;
+  }
+  html,
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+  }
+}
+
+/* Tighter, Linear-esque headings */
+h1, h2, h3, h4 {
+  letter-spacing: -0.015em;
+}
+
+/* Inputs inherit the page font */
+input, textarea, select, button {
+  font-family: inherit;
+}
+
+/* Subtle focus ring for keyboard users — replaces ugly browser default */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* Custom scrollbar so dark UA scrollbars don't appear in dark-mode OS */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #d4d4d4;
+  border-radius: 8px;
+  border: 2px solid var(--background);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #a3a3a3;
 }
